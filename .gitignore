@@ -10,3 +10,4 @@ tla2tools.jar
 *.cfg
 .tlc/
 *_TTrace_*
+tla/

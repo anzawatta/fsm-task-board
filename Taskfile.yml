@@ -22,29 +22,8 @@ tasks:
       - bash scripts/query-tasks.sh fsm-tasks.json {{.CLI_ARGS}}
     silent: true
 
-  tlc:
-    desc: 'TLA+ 仕様を TLC で検査（task tlc -- <名前>、省略時 untitled）'
-    vars:
-      NAME: '{{default "untitled" .CLI_ARGS}}'
-    preconditions:
-      - sh: test -f tla2tools.jar
-        msg: 'tla2tools.jar をリポジトリ直下に置いてください'
-      - sh: test -f {{.NAME}}.tla && test -f {{.NAME}}.cfg
-        msg: '{{.NAME}}.tla / {{.NAME}}.cfg が見つかりません（TLA+ ボタンで書き出してここに置く）'
+  check:
+    desc: 'FSM JSON を TLA+ に清書して TLC で全部検査（task check -- <file.json> [--route 名前] [--verbose]）'
     cmds:
-      - java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -metadir .tlc/states -config {{.NAME}}.cfg {{.NAME}}.tla
-    silent: true
-
-  route:
-    desc: 'ルートが通れるか TLC で確認（task route -- <モジュール名> <ルート名>）'
-    vars:
-      MOD: '{{index (splitList " " .CLI_ARGS) 0}}'
-      ROUTE: '{{index (splitList " " .CLI_ARGS) 1}}'
-    preconditions:
-      - sh: test -f tla2tools.jar
-        msg: 'tla2tools.jar をリポジトリ直下に置いてください'
-      - sh: test -f {{.MOD}}.tla && test -f {{.MOD}}_routes.tla
-        msg: '{{.MOD}}.tla / {{.MOD}}_routes.tla が見つかりません（TLA+ ボタンで書き出してここに置く）'
-    cmds:
-      - bash scripts/route-check.sh {{.MOD}} {{.ROUTE}}
+      - node engrosser.mjs {{.CLI_ARGS}}
     silent: true

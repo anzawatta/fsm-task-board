@@ -7,6 +7,7 @@ provides:
   - REQ-U005
   - REQ-U006
   - REQ-U007
+  - REQ-U008
   - REQ-W001
   - REQ-W002
   - REQ-W003
@@ -41,6 +42,7 @@ requires:
 4. REQ-U004: The route module SHALL be named `<Module>_routes`, SHALL `EXTENDS` the FSM module, and SHALL reuse its `Init` and `Next`
 5. REQ-U005: The route module SHALL add a history variable `step` and SHALL allow free movement by `Next` while `step = 0` (`Wander`) and route-following moves that also satisfy `Next` (`Follow`)
 6. REQ-U006: The invariant `RouteNotCompleted` SHALL be violated exactly when the selected route has been walked to its end
+8. REQ-U008: For each route, the system SHALL report every discontinuity: a step whose edge does not start at the node where the previous step ended
 7. REQ-U007: The route `.cfg` SHALL set `CONSTANT Route`, check `INVARIANT RouteNotCompleted`, and disable deadlock checking
 
 ## 敵対条件

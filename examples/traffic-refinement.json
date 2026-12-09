@@ -1,0 +1,150 @@
+{
+  "nodes": [
+    {
+      "id": "g1",
+      "name": "red",
+      "x": 51,
+      "y": 9,
+      "width": 696.8769394732245,
+      "height": 218.20769619102686,
+      "status": "idle",
+      "type": "group",
+      "parentId": null,
+      "dod": []
+    },
+    {
+      "id": "g2",
+      "name": "green",
+      "x": 720,
+      "y": 0,
+      "width": 240,
+      "height": 200,
+      "status": "idle",
+      "type": "group",
+      "parentId": null,
+      "dod": []
+    },
+    {
+      "id": "g3",
+      "name": "yellow",
+      "x": 393,
+      "y": 320,
+      "width": 240,
+      "height": 200,
+      "status": "idle",
+      "type": "group",
+      "parentId": null,
+      "dod": []
+    },
+    {
+      "id": "s1",
+      "name": "red_walk",
+      "x": -173,
+      "y": 26,
+      "width": 160,
+      "height": 56,
+      "status": "idle",
+      "type": "text",
+      "parentId": "g1",
+      "dod": []
+    },
+    {
+      "id": "s2",
+      "name": "red_blink",
+      "x": 64,
+      "y": 27,
+      "width": 160,
+      "height": 56,
+      "status": "idle",
+      "type": "text",
+      "parentId": "g1",
+      "dod": []
+    },
+    {
+      "id": "s3",
+      "name": "red_stop",
+      "x": 305,
+      "y": 25,
+      "width": 160,
+      "height": 56,
+      "status": "idle",
+      "type": "text",
+      "parentId": "g1",
+      "dod": []
+    },
+    {
+      "id": "s4",
+      "name": "green_stop",
+      "x": 739,
+      "y": 22,
+      "width": 160,
+      "height": 56,
+      "status": "idle",
+      "type": "text",
+      "parentId": "g2",
+      "dod": []
+    },
+    {
+      "id": "s5",
+      "name": "yellow_stop",
+      "x": 395,
+      "y": 340,
+      "width": 160,
+      "height": 56,
+      "status": "idle",
+      "type": "text",
+      "parentId": "g3",
+      "dod": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "s1",
+      "toNode": "s2",
+      "label": "blink"
+    },
+    {
+      "id": "e2",
+      "fromNode": "s2",
+      "toNode": "s3",
+      "label": "stop"
+    },
+    {
+      "id": "e3",
+      "fromNode": "s3",
+      "toNode": "s4",
+      "label": "go"
+    },
+    {
+      "id": "e5",
+      "fromNode": "s5",
+      "toNode": "s1",
+      "label": "halt"
+    },
+    {
+      "id": "e4",
+      "fromNode": "s4",
+      "toNode": "s5",
+      "label": "caution"
+    },
+    {
+      "id": "e6",
+      "fromNode": "g1",
+      "toNode": "g2",
+      "label": "toGreen"
+    },
+    {
+      "id": "e8",
+      "fromNode": "g3",
+      "toNode": "g1",
+      "label": "toRed"
+    },
+    {
+      "id": "e9",
+      "fromNode": "g2",
+      "toNode": "g3",
+      "label": "toYellow"
+    }
+  ]
+}
