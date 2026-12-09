@@ -4,3 +4,4 @@ fsm-*.json
 output
 .cartographer_state
 __pycache__/
+CLAUDE.local.md
