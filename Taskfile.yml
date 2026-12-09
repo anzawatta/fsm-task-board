@@ -21,3 +21,16 @@ tasks:
     cmds:
       - bash scripts/query-tasks.sh fsm-tasks.json {{.CLI_ARGS}}
     silent: true
+
+  tlc:
+    desc: 'TLA+ 仕様を TLC で検査（task tlc -- <名前>、省略時 untitled）'
+    vars:
+      NAME: '{{default "untitled" .CLI_ARGS}}'
+    preconditions:
+      - sh: test -f tla2tools.jar
+        msg: 'tla2tools.jar をリポジトリ直下に置いてください'
+      - sh: test -f {{.NAME}}.tla && test -f {{.NAME}}.cfg
+        msg: '{{.NAME}}.tla / {{.NAME}}.cfg が見つかりません（TLA+ ボタンで書き出してここに置く）'
+    cmds:
+      - java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -metadir .tlc/states -config {{.NAME}}.cfg {{.NAME}}.tla
+    silent: true

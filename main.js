@@ -13,6 +13,7 @@ import { initEvents, toggleEdgeMode, toggleShowIds, addNode, selectEdge,
          groupSelectedNodes } from './interaction/events.js';
 import { openFile, saveFile, saveFileAs, reloadFromHandle } from './interaction/file-io.js';
 import { initBeforeUnload } from './ui/dirty.js';
+import { exportTLA } from './interaction/tla-export.js';
 
 // -------------------------------------------------------
 // panel.js の innerHTML inline-handler から呼ばれる関数群を
@@ -46,6 +47,8 @@ window.openFile          = () => openFile(render, fitView);
 window.saveFile          = () => saveFile(render, fitView);
 window.saveFileAs        = () => saveFileAs(render, fitView);
 window.reloadFromHandle  = () => reloadFromHandle(render, fitView);
+// @see EARS-013#REQ-E001
+window.exportTLA         = exportTLA;
 
 // -------------------------------------------------------
 // 初期化

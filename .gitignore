@@ -5,3 +5,7 @@ output
 .cartographer_state
 __pycache__/
 CLAUDE.local.md
+tla2tools.jar
+*.tla
+*.cfg
+.tlc/
