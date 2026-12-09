@@ -32,6 +32,49 @@ export function render() {
   renderNodes();
   renderSidePanel();
   syncShowIdsCheckbox();
+  syncRouteControls();
+}
+
+// @see EARS-014#REQ-S002
+function syncRouteControls() {
+  const sel = document.getElementById('routeSelect');
+  if (!sel) return;
+  sel.innerHTML = '';
+  const none = document.createElement('option');
+  none.value = '';
+  none.textContent = FSM.routes.length ? '(route)' : '(no routes)';
+  sel.appendChild(none);
+  FSM.routes.forEach(r => {
+    const o = document.createElement('option');
+    o.value = r.id;
+    o.textContent = `${r.name} (${r.edges.length})`;
+    sel.appendChild(o);
+  });
+  sel.value = uiState.activeRouteId || '';
+  sel.disabled = uiState.routeMode;
+  const del = document.getElementById('routeDeleteBtn');
+  if (del) del.disabled = uiState.routeMode || !uiState.activeRouteId;
+}
+
+// @see EARS-014#REQ-S001
+// @see EARS-014#REQ-S002
+function routeSequence() {
+  if (uiState.routeMode) return uiState.routeDraft;
+  const r = FSM.routes.find(x => x.id === uiState.activeRouteId);
+  return r ? r.edges : [];
+}
+
+function addRouteBadge(group, steps) {
+  const line = group.querySelector('.edge-line');
+  if (!line || typeof line.getTotalLength !== 'function') return;
+  const p = line.getPointAtLength(line.getTotalLength() * 0.3);
+  const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  text.classList.add('route-step');
+  text.setAttribute('x', p.x);
+  text.setAttribute('y', p.y - 6);
+  text.setAttribute('text-anchor', 'middle');
+  text.textContent = steps.join(',');
+  group.appendChild(text);
 }
 
 // Why: Edge Mode ボタンが render 時に uiState.edgeMode を反映するのと同じパターン。
@@ -368,6 +411,7 @@ export function renderEdges() {
   g.innerHTML = '';
 
   const edges = Object.values(FSM.edges);
+  const routeSeq = routeSequence();
 
   const parallelGroups = {};
   const selfLoopGroups = {};
@@ -473,6 +517,11 @@ export function renderEdges() {
 
     group._edgeId = edge.id;
     g.appendChild(group);
+    const steps = routeSeq.map((eid, i) => eid === edge.id ? i + 1 : 0).filter(Boolean);
+    if (steps.length) {
+      group.classList.add('route-edge');
+      addRouteBadge(group, steps);
+    }
   });
 }
 

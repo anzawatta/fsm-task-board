@@ -16,6 +16,8 @@ export const DEFAULT_NODE_H = 56;
 const FSM = {
   nodes: {},   // Canvas準拠: 旧 states
   edges: {},
+  // @see EARS-014#REQ-U001
+  routes: [],
   _idCounter: 0,
   _edgeIdCounter: 0,
   // @see EARS-010#REQ-U002
@@ -32,6 +34,27 @@ const FSM = {
   // @see EARS-010#REQ-E001
   // @see EARS-010#REQ-U002
   genGroupId() { return 'g' + (++this._groupIdCounter); },
+  // @see EARS-014#REQ-U002
+  genRouteId() {
+    let n = this.routes.length + 1;
+    while (this.routes.some(r => r.id === 'r' + n)) n++;
+    return 'r' + n;
+  },
+
+  // @see EARS-014#REQ-E002
+  // @see EARS-014#REQ-W001
+  // @see EARS-014#REQ-W002
+  addRoute(name, edgeIds) {
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) throw new Error(`invalid route name "${name}"`);
+    if (this.routes.some(r => r.name === name)) throw new Error(`route "${name}" already exists`);
+    if (!edgeIds.length) throw new Error('route has no edges');
+    const id = this.genRouteId();
+    this.routes.push({ id, name, edges: [...edgeIds] });
+    return id;
+  },
+
+  // @see EARS-014#REQ-E004
+  removeRoute(id) { this.routes = this.routes.filter(r => r.id !== id); },
 
   // @see EARS-010#REQ-E002
   // @see EARS-010#REQ-E003
@@ -179,7 +202,13 @@ const FSM = {
         const obj = { id: e.id, fromNode: e.fromNode, toNode: e.toNode, label: e.label };
         if (e.guard) obj.guard = e.guard;
         return obj;
-      })
+      }),
+      // @see EARS-014#REQ-U003
+      ...(this.routes.length ? { routes: this.routes.map(r => ({
+        id:    r.id,
+        name:  r.name,
+        edges: [...r.edges],
+      })) } : {}),
     }, null, 2);
   },
 
@@ -263,6 +292,12 @@ const FSM = {
       }
     }
 
+    // @see EARS-014#REQ-W003
+    if (data.routes !== undefined && !Array.isArray(data.routes)) {
+      alert('fromJSON: "routes" must be an array. Aborting load.');
+      return null;
+    }
+
     // --- All validation passed; commit state ---
     this.nodes = {};
     this.edges = {};
@@ -317,6 +352,13 @@ const FSM = {
         guard:    e.guard || null
       };
     });
+
+    // @see EARS-014#REQ-U003
+    this.routes = (data.routes || []).map(r => ({
+      id:    String(r.id),
+      name:  String(r.name),
+      edges: Array.isArray(r.edges) ? r.edges.map(String) : [],
+    }));
   }
 };
 

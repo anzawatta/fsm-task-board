@@ -575,3 +575,14 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-bright); }
+
+/* === ROUTES === */
+.fsm-edge.route-edge .edge-line { stroke: var(--accent-wip); stroke-width: 3; }
+.route-step {
+  fill: var(--accent-wip);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+#routeSelect { max-width: 160px; }

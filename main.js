@@ -10,7 +10,8 @@ import { initEvents, toggleEdgeMode, toggleShowIds, addNode, selectEdge,
          updateNodeName, updateNodeSize, setStatus, updateEdgeLabel,
          deleteSelectedNode, deleteSelectedEdge,
          addDoDFromInput, toggleDoD, removeDoDItem, toggleDoDType,
-         groupSelectedNodes } from './interaction/events.js';
+         groupSelectedNodes,
+         startRoute, setActiveRoute, deleteActiveRoute } from './interaction/events.js';
 import { openFile, saveFile, saveFileAs, reloadFromHandle } from './interaction/file-io.js';
 import { initBeforeUnload } from './ui/dirty.js';
 import { exportTLA } from './interaction/tla-export.js';
@@ -49,6 +50,10 @@ window.saveFileAs        = () => saveFileAs(render, fitView);
 window.reloadFromHandle  = () => reloadFromHandle(render, fitView);
 // @see EARS-013#REQ-E001
 window.exportTLA         = exportTLA;
+// @see EARS-014#REQ-E001
+window.startRoute        = startRoute;
+window.setActiveRoute    = setActiveRoute;
+window.deleteActiveRoute = deleteActiveRoute;
 
 // -------------------------------------------------------
 // 初期化

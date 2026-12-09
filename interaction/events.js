@@ -195,6 +195,13 @@ export function initEvents(renderFn, applyViewFn) {
     e.stopPropagation();
     const edgeId = g._edgeId;
     const edge   = FSM.edges[edgeId];
+    // @see EARS-014#REQ-E001
+    if (uiState.routeMode) {
+      uiState.routeDraft.push(edgeId);
+      _updateRouteBanner();
+      _render();
+      return;
+    }
     // guard チェック: dod_complete の場合は source が done でないとブロック
     if (edge && edge.guard === 'dod_complete') {
       const srcNode = FSM.nodes[edge.fromNode];
@@ -316,6 +323,17 @@ export function initEvents(renderFn, applyViewFn) {
   document.addEventListener('keydown', e => {
     // @see EARS-001#REQ-S003
     // @see EARS-002#REQ-E004
+    // @see EARS-014#REQ-E003
+    if (uiState.routeMode && e.key === 'Enter') { e.preventDefault(); finishRoute(); return; }
+    if (uiState.routeMode && e.key === 'Escape') { cancelRoute(); return; }
+    if (uiState.routeMode && e.key === 'Backspace') {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      e.preventDefault();
+      uiState.routeDraft.pop();
+      _updateRouteBanner();
+      _render();
+      return;
+    }
     if (e.key === 'Escape') {
       if (uiState.edgeMode) toggleEdgeMode();
       document.getElementById('contextMenu').classList.remove('active');
@@ -678,4 +696,74 @@ export function showContextMenu(x, y, items) {
     });
     idx++;
   });
+}
+
+// -------------------------------------------------------
+// Routes
+// -------------------------------------------------------
+
+function _updateRouteBanner() {
+  const b = document.getElementById('routeModeBanner');
+  const n = uiState.routeDraft.length;
+  b.textContent = `Route Mode: click edges in order (${n})  |  Enter: save  |  Backspace: undo  |  ESC: cancel`;
+}
+
+function _setRouteMode(on) {
+  uiState.routeMode  = on;
+  uiState.routeDraft = [];
+  document.getElementById('routeModeBtn').classList.toggle('btn-accent', on);
+  document.getElementById('routeModeBanner').classList.toggle('active', on);
+  if (on) _updateRouteBanner();
+}
+
+// @see EARS-014#REQ-E001
+export function startRoute() {
+  if (uiState.edgeMode) toggleEdgeMode();
+  if (uiState.routeMode) { finishRoute(); return; }
+  uiState.activeRouteId = null;
+  _setRouteMode(true);
+  _render();
+}
+
+// @see EARS-014#REQ-E002
+// @see EARS-014#REQ-W001
+// @see EARS-014#REQ-W002
+export function finishRoute() {
+  if (uiState.routeDraft.length === 0) { cancelRoute(); return; }
+  const name = prompt('Route name (A-Z, a-z, 0-9, _ ; starts with a letter):', '');
+  if (name === null) return;
+  let id;
+  try {
+    id = FSM.addRoute(name.trim(), uiState.routeDraft);
+  } catch (err) {
+    alert(err.message);
+    return;
+  }
+  _setRouteMode(false);
+  uiState.activeRouteId = id;
+  markDirty();
+  _render();
+}
+
+// @see EARS-014#REQ-E003
+export function cancelRoute() {
+  _setRouteMode(false);
+  _render();
+}
+
+// @see EARS-014#REQ-S002
+export function setActiveRoute(id) {
+  uiState.activeRouteId = id || null;
+  _render();
+}
+
+// @see EARS-014#REQ-E004
+export function deleteActiveRoute() {
+  const r = FSM.routes.find(x => x.id === uiState.activeRouteId);
+  if (!r) return;
+  if (!confirm(`Delete route "${r.name}"?`)) return;
+  FSM.removeRoute(r.id);
+  uiState.activeRouteId = null;
+  markDirty();
+  _render();
 }

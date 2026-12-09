@@ -34,3 +34,17 @@ tasks:
     cmds:
       - java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -metadir .tlc/states -config {{.NAME}}.cfg {{.NAME}}.tla
     silent: true
+
+  route:
+    desc: 'ルートが通れるか TLC で確認（task route -- <モジュール名> <ルート名>）'
+    vars:
+      MOD: '{{index (splitList " " .CLI_ARGS) 0}}'
+      ROUTE: '{{index (splitList " " .CLI_ARGS) 1}}'
+    preconditions:
+      - sh: test -f tla2tools.jar
+        msg: 'tla2tools.jar をリポジトリ直下に置いてください'
+      - sh: test -f {{.MOD}}.tla && test -f {{.MOD}}_routes.tla
+        msg: '{{.MOD}}.tla / {{.MOD}}_routes.tla が見つかりません（TLA+ ボタンで書き出してここに置く）'
+    cmds:
+      - bash scripts/route-check.sh {{.MOD}} {{.ROUTE}}
+    silent: true

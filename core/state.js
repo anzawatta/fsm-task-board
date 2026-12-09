@@ -27,4 +27,9 @@ export const uiState = {
   // Why: ボード上にノード ID を可視化するデバッグ向けトグル。
   // 既定 off — 通常の閲覧ノイズにならないようにする。
   showIds:        false,
+  // @see EARS-014#REQ-S001
+  routeMode:      false,
+  routeDraft:     [],
+  // @see EARS-014#REQ-S002
+  activeRouteId:  null,
 };
