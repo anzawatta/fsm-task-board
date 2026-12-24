@@ -12,6 +12,7 @@ FSM 状態遷移図をタスクボードとして使うインタラクティブ�
 - `ui/renderer.js`        — state → SVG グラフ描画パイプライン
 - `ui/panel.js`           — DoD CRUD・ステータストグル・guard edge 編集 UI
 - `main.js`               — モジュール配線・初期化・`window` API expose
+- `engrosser.mjs`         — FSM JSON → TLA+ 清書と TLC 検査の CLI（型・ルート・refinement）。全体像は `docs/tla.md`
 
 ### Districts
 - `core/`        — データモデル・UI 状態管理（DOM 非依存）
